@@ -1,10 +1,24 @@
 #!/bin/bash
 
-# Check if the script is run as root
-if [ "$EUID" -ne 0 ]; then
-  echo "Please run as root"
-  exit 1
+set -euo pipefail
+
+# Automatic privilege escalation
+# Re-run via pkexec if not root
+if [ "$(id -u)" -ne 0 ]; then
+    if ! command -v pkexec >/dev/null 2>&1; then
+        echo "pkexec not installed." >&2
+        exit 1
+    fi
+
+    SCRIPT_PATH="$(readlink -f "$0")"
+    exec pkexec bash "$SCRIPT_PATH" "$@"
 fi
+
+# Check if the script is run as root
+# if [ "$EUID" -ne 0 ]; then
+#   echo "Please run as root"
+#   exit 1
+# fi
 
 ##########################################
 # ----- GUIDED INSTALLATION SCRIPT ----- #
@@ -16,12 +30,15 @@ fi
 #
 ##########################################
 
-SCRIPT_VERSION="2.1.7"
+SCRIPT_VERSION="2.1.8"
 INTERNET_CONNECTION=false
 SCRIPT_PATH="https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main"
 
 BROWSER_TYPE="NONE"
 CODECS_TYPE="NONE"
+# TO-DO
+# Add a variable to force the script to work offline
+# OFFLINE_MODE=false
 
 # Declare arrays to store scriptlet names
 declare -a FIXES
@@ -29,6 +46,14 @@ declare -a TWEAKS
 declare -a PKGS
 declare -a PRSNL
 declare -a OTHER
+
+# New header text design
+header()
+{
+    echo ">>> OpenSUSE Tumbleweed Setup Scripts <<<"
+    echo "Version: $SCRIPT_VERSION"
+    echo
+}
 
 # Function to check if the computer is able to ping GitHub servers
 check_internet_connection()
@@ -125,11 +150,7 @@ cleanup()
 display_menu()
 {
     clear
-    echo "---------------------------------------------"
-    echo "OpenSUSE Setup Scripts - Guided Installation"
-    echo "Version: $SCRIPT_VERSION"
-    echo "---------------------------------------------"
-    echo
+    header
     echo "Please choose an option:"
     echo
     echo "---------- BROWSERS ----------"
@@ -232,7 +253,7 @@ handle_input() {
             sw_install_tweaks 'mDNSFirewallRules'
             ;;
         13)
-            sw_install_tweaks 'StartupSound'
+            sw_install_fixes 'StartupSound'
             ;;
         14)
             sw_install_tweaks 'OpenRGB'
