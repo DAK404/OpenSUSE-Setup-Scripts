@@ -1,16 +1,21 @@
 #!/bin/bash
 
-############################################################
-# Warp Terminal Installation
-#
-# ATTENTION!
-# This script can be run in a single line from your shell!
-# Simply run the following in the Terminal:
-#
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Package-Installation/Pkg-WarpTerminal.sh)"
-#
-############################################################
+set -euo pipefail
 
-rpm --import https://releases.warp.dev/linux/keys/warp.asc
-zypper addrepo https://releases.warp.dev/linux/rpm/stable warpdotdev
-zypper install -y warp-terminal
+# >>> Warp Terminal Installation <<<
+#
+# This scriptlet can run directly from the shell using the following command in an elevated shell:
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Package-Installation/Pkg-WarpTerminal.sh)"
+
+REPO_INIT_URL='https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Utilities/Util-Pkg-RepoInit.sh'
+INSTALLER_URL='https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Utilities/Util-Pkg-Installer.sh'
+
+REPO_NAME='Warp Terminal'
+REPO_ALIAS='warpdotdev'
+REPO_URL='https://releases.warp.dev/linux/rpm/stable'
+REPO_GPG='https://releases.warp.dev/linux/keys/warp.asc'
+
+TARGET_PKG='warp-terminal'
+
+bash -c "$(curl -fsSL "$REPO_INIT_URL")" -- "$REPO_NAME" "$REPO_ALIAS" "$REPO_URL" "$REPO_GPG"
+bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "$TARGET_PKG"

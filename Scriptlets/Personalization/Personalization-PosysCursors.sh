@@ -1,30 +1,24 @@
 #!/bin/bash
 
-############################################################
-# Personalization: Breeze Transparent Plasma Style
-#
-# ATTENTION!
-# This script can be run in a single line from your shell!
-# Simply run the following in the Terminal:
-#
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Personalization/Personalization-PosysCursors.sh)"
-#
-############################################################
+set -euo pipefail
 
-# Print information message
+# >>> Personalization: Posy's Cursor Set <<<
+#
+# This scriptlet can run directly from the shell using the following command in an elevated shell:
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Personalization/Personalization-PosysCursors.sh)"
+
+INSTALLER_URL='https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Utilities/Util-Pkg-Installer.sh'
+bash -c "$(curl -fsSL "$INSTALLER_URL")" -- git
+
 echo "[ INFORMATION ] Installing: Posy's Cursor Set"
 
-# Download the Posy's Cursor Set (Thanks Michel "Posy" de Boer and Simtrani for porting this to Linux!)
-git clone https://github.com/simtrami/posy-improved-cursor-linux.git
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT
 
-# Clean up unwanted directories and files
-rm -rf ./posy-improved-cursor-linux/readme_files
-rm -rf ./posy-improved-cursor-linux/README.md
+# Download Posy's Cursor Set (Thanks Michiel "Posy" de Boer and Simtrani for porting this to Linux!)
+git clone --depth 1 https://github.com/simtrami/posy-improved-cursor-linux.git "$TMP_DIR/posy-cursors"
 
-# Install the cursor sets by copying them to the appropriate directory
-cp -r ./posy-improved-cursor-linux/* /usr/share/icons
-
-# Delete the extracted directory to save space
-rm -rf ./posy-improved-cursor-linux
+# Install only the cursor theme directories to /usr/share/icons
+cp -r "$TMP_DIR/posy-cursors"/Posy_Cursor* /usr/share/icons/
 
 echo "[ INFORMATION ] Posy's Cursor Set Installed"

@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -euo pipefail
+
 # Check if the script is run as root
 if [ "$EUID" -ne 0 ]; then
   echo "Please run as root"
@@ -16,12 +18,15 @@ fi
 #
 ##########################################
 
-SCRIPT_VERSION="2.1.7"
+SCRIPT_VERSION="2.1.8"
 INTERNET_CONNECTION=false
 SCRIPT_PATH="https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main"
 
 BROWSER_TYPE="NONE"
 CODECS_TYPE="NONE"
+# TO-DO
+# Add a variable to force the script to work offline
+# OFFLINE_MODE=false
 
 # Declare arrays to store scriptlet names
 declare -a FIXES
@@ -29,6 +34,14 @@ declare -a TWEAKS
 declare -a PKGS
 declare -a PRSNL
 declare -a OTHER
+
+# New header text design
+header()
+{
+    echo ">>> OpenSUSE Tumbleweed Setup Scripts <<<"
+    echo "Version: $SCRIPT_VERSION"
+    echo
+}
 
 # Function to check if the computer is able to ping GitHub servers
 check_internet_connection()
@@ -125,11 +138,7 @@ cleanup()
 display_menu()
 {
     clear
-    echo "---------------------------------------------"
-    echo "OpenSUSE Setup Scripts - Guided Installation"
-    echo "Version: $SCRIPT_VERSION"
-    echo "---------------------------------------------"
-    echo
+    header
     echo "Please choose an option:"
     echo
     echo "---------- BROWSERS ----------"
@@ -183,7 +192,7 @@ display_menu()
 
 # Function to handle user input
 handle_input() {
-    case $1 in
+    case "${1:-}" in
         0)
             echo "Exiting..."
             exit 0
@@ -232,7 +241,7 @@ handle_input() {
             sw_install_tweaks 'mDNSFirewallRules'
             ;;
         13)
-            sw_install_tweaks 'StartupSound'
+            sw_install_fixes 'StartupSound'
             ;;
         14)
             sw_install_tweaks 'OpenRGB'
@@ -292,9 +301,9 @@ if [ $# -eq 0 ]; then
     # Main loop
     while true; do
         display_menu
-        read -p "Enter your choice (1-27): " choice
-        handle_input $choice
-        read -p "Press Enter to continue..."
+        read -rp "Enter your choice (1-27): " choice
+        handle_input "$choice"
+        read -rp "Press Enter to continue..."
     done
 else
 

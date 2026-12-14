@@ -1,65 +1,40 @@
 #!/bin/bash
 
-############################################################
-# Personalization: Global Theme Installation
+set -euo pipefail
+
+# >>> Personalization: Global Theme Installation <<<
 #
-# ATTENTION!
-# This script can be run in a single line from your shell!
-# Simply run the following in the Terminal:
-#
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Personalization/Personalization-GlobalTheme.sh)"
-#
-############################################################
+# This scriptlet can run directly from the shell using the following command in an elevated shell:
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Personalization/Personalization-GlobalTheme.sh)"
 
 # ---------------------------------------------------------- #
 
-# Print information message
-echo "[ INFORMATION ] Installing: Kvantum Manager"
+echo "[ INFORMATION ] Installing: Kvantum Manager & Theme Prerequisites"
 
-# Install Kvantum Manager & GTK theme requirements
-zypper in -y kvantum-manager gtk2-engine-murrine sassc
+INSTALLER_URL='https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Utilities/Util-Pkg-Installer.sh'
+TARGET_PKG=('git' 'kvantum-manager' 'gtk2-engine-murrine' 'sassc')
 
-# ---------------------------------------------------------- #
-
-# Print information message
-echo "[ INFORMATION ] Installing: MacTahoe KDE & Kvantum Theme"
-
-# Download the MacTahoe KDE Theme using git clone (Thanks Vinceliuice!) See notes
-git clone https://github.com/vinceliuice/MacTahoe-kde.git
-
-# Install the theme system-wide using the provided installer
-bash ./MacTahoe-kde/install.sh
-
-# Delete the extracted directory to save space
-rm -rf ./MacTahoe-kde
+bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "${TARGET_PKG[@]}"
 
 # ---------------------------------------------------------- #
 
-# Print information message
-echo "[ INFORMATION ] Installing: MacTahoe GTK Theme"
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT
 
-# Download the MacTahoe GTK Theme using git clone (Thanks Vinceliuice!) See notes
-git clone https://github.com/vinceliuice/MacTahoe-gtk-theme.git
+install_git_theme() {
+    local label="$1"
+    local repo_url="$2"
+    local repo_dir="$TMP_DIR/$(basename "$repo_url" .git)"
 
-# Install the theme using the provided installer
-bash ./MacTahoe-gtk-theme/install.sh
+    echo "[ INFORMATION ] Installing: $label"
+    git clone --depth 1 "$repo_url" "$repo_dir"
+    bash "$repo_dir/install.sh"
+}
 
-# Delete the extracted directory to save space
-rm -rf ./MacTahoe-gtk-theme
-
-# ---------------------------------------------------------- #
-
-# Print information message
-echo "[ INFORMATION ] Installing: MacTahoe Icon Theme"
-
-# Download the MacTahoe KDE Theme using git clone (Thanks Vinceliuice!) See notes
-git clone https://github.com/vinceliuice/MacTahoe-icon-theme.git
-
-# Install the theme using the provided installer
-bash ./MacTahoe-icon-theme/install.sh
-
-# Delete the extracted directory to save space
-rm -rf ./MacTahoe-icon-theme
+# Download and install MacTahoe themes via git clone (Thanks Vinceliuice!) — see notes below
+install_git_theme "MacTahoe KDE & Kvantum Theme" "https://github.com/vinceliuice/MacTahoe-kde.git"
+install_git_theme "MacTahoe GTK Theme"           "https://github.com/vinceliuice/MacTahoe-gtk-theme.git"
+install_git_theme "MacTahoe Icon Theme"          "https://github.com/vinceliuice/MacTahoe-icon-theme.git"
 
 # ---------------------------------------------------------- #
 
@@ -77,10 +52,9 @@ echo "[ INFORMATION ] Global Theme Installed"
 # ------------------------------------------------------------
 #
 # Switched from curl to git clone because a few themes do not
-# work well when downloading it as a zip file. These issues
-# are not found when the repo is cloned then installed. This
-# switch in logic also helps in reducing the overall file 
-# sizes and avoids downloading a zip file, installing the 
-# theme and then removing it.
+# work well when downloading it as a zip file (symlinks break
+# in GitHub zip archives). These issues are not found when the
+# repo is cloned then installed. Using --depth 1 keeps the
+# download fast and minimal while preserving symlinks.
 #
 ##############################################################

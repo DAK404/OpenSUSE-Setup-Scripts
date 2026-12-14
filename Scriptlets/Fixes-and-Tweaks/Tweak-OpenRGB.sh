@@ -1,19 +1,17 @@
 #!/bin/bash
 
-############################################################
-# OpenRGB Configuration Script
-#
-# ATTENTION!
-# This script can be run in a single line from your shell!
-# Simply run the following in the Terminal:
-#
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Fixes-and-Tweaks/Tweak-OpenRGB.sh)"
-#
-############################################################
+set -euo pipefail
 
-echo "[  ATTENTION  ] Installing: OpenRGB & Utilities"
+# >>> OpenRGB Installation & Configuration <<<
+#
+# This scriptlet can run directly from the shell using the following command in an elevated shell:
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Fixes-and-Tweaks/Tweak-OpenRGB.sh)"
+
 # --- Install OpenRGB Tools --- #
-zypper install -y OpenRGB i2c-tools
+
+INSTALLER_URL='https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Utilities/Util-Pkg-Installer.sh'
+TARGET_PKG=('OpenRGB' 'i2c-tools')
+bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "${TARGET_PKG[@]}"
 
 # Just following the steps outlined in OpenRGB Source Code
 # https://gitlab.com/CalcProgrammer1/OpenRGB/-/tree/master/Documentation?ref_type=heads
@@ -21,14 +19,6 @@ zypper install -y OpenRGB i2c-tools
 # --- Load the i2c-dev kernel module --- #
 echo "[ INFORMATION ] Loading i2c-dev Kernel Module"
 modprobe i2c-dev
-
-# --- Create a new system group called "i2c" ---"
-echo "[ INFORMATION ] Creating new system group i2c"
-groupadd --system i2c
-
-# --- Add user to group to access the i2c devices --- #
-echo "[ INFORMATION ] Adding user to group \'i2c\'"
-usermod $USER -aG i2c
 
 # --- Create config file to load the i2c module at boot --- #
 echo "[ INFORMATION ] Configuring i2c-dev modules to load up at boot"
