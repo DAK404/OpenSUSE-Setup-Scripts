@@ -1,16 +1,13 @@
 #!/bin/bash
 
-############################################################
-# Download and install missing fonts
-#
-# ATTENTION!
-# This script can be run in a single line from your shell!
-# Simply run the following in the Terminal:
-#
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Fixes-and-Tweaks/Fix-MissingFonts.sh)"
-#
-############################################################
+set -euo pipefail
 
-zypper in -y symbols-only-nerd-fonts google-noto-* fetchmsttfonts
+# >>> Missing Fonts Installation <<<
+#
+# This scriptlet can run directly from the shell using the following command in an elevated shell:
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Fixes-and-Tweaks/Fix-MissingFonts.sh)"
 
-echo "[ INFORMATION ] Missing Fonts Installed"
+INSTALLER_URL='https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Utilities/Util-Pkg-Installer.sh'
+TARGET_PKG=('symbols-only-nerd-fonts' 'google-noto-*' 'fetchmsttfonts')
+
+bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "${TARGET_PKG[@]}"
