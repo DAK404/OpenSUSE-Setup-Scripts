@@ -2,23 +2,11 @@
 
 set -euo pipefail
 
-# Automatic privilege escalation
-# Re-run via pkexec if not root
-if [ "$(id -u)" -ne 0 ]; then
-    if ! command -v pkexec >/dev/null 2>&1; then
-        echo "pkexec not installed." >&2
-        exit 1
-    fi
-
-    SCRIPT_PATH="$(readlink -f "$0")"
-    exec pkexec bash "$SCRIPT_PATH" "$@"
-fi
-
 # Check if the script is run as root
-# if [ "$EUID" -ne 0 ]; then
-#   echo "Please run as root"
-#   exit 1
-# fi
+if [ "$EUID" -ne 0 ]; then
+  echo "Please run as root"
+  exit 1
+fi
 
 ##########################################
 # ----- GUIDED INSTALLATION SCRIPT ----- #
@@ -204,7 +192,7 @@ display_menu()
 
 # Function to handle user input
 handle_input() {
-    case $1 in
+    case "${1:-}" in
         0)
             echo "Exiting..."
             exit 0
@@ -313,9 +301,9 @@ if [ $# -eq 0 ]; then
     # Main loop
     while true; do
         display_menu
-        read -p "Enter your choice (1-27): " choice
-        handle_input $choice
-        read -p "Press Enter to continue..."
+        read -rp "Enter your choice (1-27): " choice
+        handle_input "$choice"
+        read -rp "Press Enter to continue..."
     done
 else
 
