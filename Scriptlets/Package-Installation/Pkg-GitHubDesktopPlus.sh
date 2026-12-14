@@ -1,17 +1,13 @@
 #!/bin/bash
 
-############################################################
-# GitHub Desktop Plus Installation
+# >>> GitHub Desktop Plus Installation <<<
 #
-# ATTENTION!
-# This script can be run in a single line from your shell!
-# Simply run the following in the Terminal:
-#
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Package-Installation/Pkg-GitHubDesktopPlus.sh)"
-#
-############################################################
+# This Script Can Be Run With A Single Line Command:
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Package-Installation/Pkg-GitHubDesktopPlus.sh)"
 
-sudo rpm --import https://gpg.desktop-plus.org/public.key
-echo -e "[desktop-plus]\nname=Desktop Plus\nbaseurl=https://rpm.desktop-plus.org/\nenabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=https://gpg.desktop-plus.org/public.key" | sudo tee /etc/zypp/repos.d/desktop-plus.repo
-sudo zypper refresh
-sudo zypper install desktop-plus
+REPO_URL='https://rpm.desktop-plus.org/'
+REPO_ALIAS='GitHub-Desktop-Plus'
+
+zypper --non-interactive addrepo --refresh --gpgcheck --name "Desktop Plus" "$REPO_URL" "$REPO_ALIAS"
+zypper --non-interactive --gpg-auto-import-keys refresh "$REPO_ALIAS"
+zypper --non-interactive install -y desktop-plus
