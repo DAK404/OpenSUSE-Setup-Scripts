@@ -15,7 +15,7 @@ REPO_ALIAS='github-desktop-plus'
 REPO_URL='https://rpm.desktop-plus.org/'
 REPO_GPG='https://gpg.desktop-plus.org/public.key'
 
-TARGET_PKG='desktop-plus'
+TARGET_PKG=('desktop-plus' 'git')
 
 bash -c "$(curl -fsSL "$REPO_INIT_URL")" -- "$REPO_NAME" "$REPO_ALIAS" "$REPO_URL" "$REPO_GPG"
-bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "$TARGET_PKG"
+bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "${TARGET_PKG[@]}"
