@@ -1,19 +1,19 @@
 #!/bin/bash
 
-############################################################
-# Gaming Packages Installation
-#
-# ATTENTION!
-# This script can be run in a single line from your shell!
-# Simply run the following in the Terminal:
-#
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Package-Installation/Pkg-Gaming.sh)"
-#
-############################################################
+set -euo pipefail
 
-zypper install -y dxvk wine lutris steam gamemode gamescope
+# >>> Gaming Packages Installation <<<
+#
+# This scriptlet can run directly from the shell using the following command in an elevated shell:
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Scriptlets/Package-Installation/Pkg-Gaming.sh)"
 
-flatpak install -y flathub dev.vencord.Vesktop
-flatpak install -y flathub com.obsproject.Studio
-flatpak install -y flathub org.freedesktop.Platform.GStreamer.gstreamer-vaapi
-flatpak install -y flathub com.obsproject.Studio.Plugin.VkCapture
+INSTALLER_URL='https://raw.githubusercontent.com/DAK404/OpenSUSE-Setup-Scripts/main/Utilities/Util-Pkg-Installer.sh'
+TARGET_PKG=('dxvk' 'wine' 'lutris' 'steam' 'gamemode' 'gamescope')
+
+bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "${TARGET_PKG[@]}"
+
+flatpak install -y flathub \
+    dev.vencord.Vesktop \
+    com.obsproject.Studio \
+    org.freedesktop.Platform.GStreamer.gstreamer-vaapi \
+    com.obsproject.Studio.Plugin.VkCapture
