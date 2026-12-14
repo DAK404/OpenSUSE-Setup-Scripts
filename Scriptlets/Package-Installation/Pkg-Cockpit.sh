@@ -17,7 +17,9 @@ bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "${TARGET_PKG[@]}"
 systemctl enable --now cockpit.socket
 
 # Add Cockpit to the firewall to be able to access the tool from other devices
-sudo firewall-cmd --permanent --zone=public --add-service=cockpit
-sudo firewall-cmd --reload
+if systemctl is-active --quiet firewalld; then
+    firewall-cmd --permanent --zone=public --add-service=cockpit
+    firewall-cmd --reload
+fi
 
 echo "Now, go to https://localhost:9090 to access Cockpit."
