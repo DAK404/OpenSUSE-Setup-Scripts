@@ -18,5 +18,5 @@ TARGET_PKG=('ffmpeg' 'gstreamer-plugins-'{good,bad,ugly,libav} 'libavcodec*' 'vl
 
 bash -c "$(curl -fsSL "$REPO_INIT_URL")" -- "$REPO_NAME" "$REPO_ALIAS" "$REPO_URL" "$REPO_GPG"
 zypper --non-interactive modifyrepo -p 90 "$REPO_ALIAS"
-zypper --non-interactive dup -y --from "$REPO_ALIAS" --allow-vendor-change
+zypper --non-interactive dup --from "$REPO_ALIAS" --allow-vendor-change
 zypper --non-interactive install -y --from "$REPO_ALIAS" --allow-vendor-change "${TARGET_PKG[@]}"
