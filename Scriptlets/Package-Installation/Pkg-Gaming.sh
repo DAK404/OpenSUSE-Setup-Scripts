@@ -12,6 +12,8 @@ TARGET_PKG=('dxvk' 'wine' 'lutris' 'steam' 'gamemode' 'gamescope')
 
 bash -c "$(curl -fsSL "$INSTALLER_URL")" -- "${TARGET_PKG[@]}"
 
+flatpak remote-add --if-not-exists flathub https://flathub.org
+
 flatpak install -y flathub \
     dev.vencord.Vesktop \
     com.obsproject.Studio \
